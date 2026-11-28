@@ -1,3 +1,4 @@
+import {mountMediaCommand} from './media-command-browser.mjs';
 import {mountMediaQueue} from './media-queue-browser.mjs';
 /** Local FFmpeg editor for bounded MP4 H.264/AAC input. */
 export function mountVideoStudio(root,{locale='pl'}={}){
@@ -15,6 +16,6 @@ export function mountVideoStudio(root,{locale='pl'}={}){
  run.onclick=async()=>{if(!active||controller)return;const f=file.files[0];if(!f||!f.size||f.size>16*1024*1024){status.textContent=t('Wybierz poprawny plik MP4.','Select a valid MP4.');return}const c=new AbortController();controller=c;clear();busy(true);status.textContent=t('Montaż lokalny…','Local editing…');try{
   const r=await fetch('/api/local/video/edit',{method:'POST',headers:{'content-type':'video/mp4','x-omega-video':'1','x-omega-start-ms':fields.startMs.value,'x-omega-duration-ms':fields.durationMs.value,'x-omega-height':height.value,'x-omega-mute':mute.checked?'1':'0'},body:f,signal:AbortSignal.any([c.signal,AbortSignal.timeout(65000)]),credentials:'same-origin',cache:'no-store',redirect:'error'});if(!r.ok||r.headers.get('content-type')!=='video/mp4')throw Error('VIDEO_FAILED');const blob=await r.blob();if(blob.size<16||blob.size>16*1024*1024)throw Error('VIDEO_FAILED');if(!active||controller!==c||c.signal.aborted)return;url=URL.createObjectURL(blob);const player=el('video',undefined,output);player.src=url;player.controls=true;player.preload='metadata';player.style.maxWidth='100%';const link=el('a',t('Pobierz MP4','Download MP4'),output);link.href=url;link.download='omega-video.mp4';status.textContent=t('Klip gotowy.','Clip ready.');
  }catch{if(active&&controller===c&&!c.signal.aborted)status.textContent=t('Plik, zakres lub kodek odrzucony; sprawdź także instalację FFmpeg.','File, range or codec rejected; also check FFmpeg installation.')}finally{if(controller===c){controller=null;if(active)busy(false)}}};
- const media=mountMediaQueue(root,{locale});
- return {dispose(){media.dispose();active=false;controller?.abort();clear();file.value='';busy(true);cancel.disabled=true}};
+ const media=mountMediaQueue(root,{locale}),command=mountMediaCommand(root,{locale});
+ return {dispose(){command.dispose();media.dispose();active=false;controller?.abort();clear();file.value='';busy(true);cancel.disabled=true}};
 }

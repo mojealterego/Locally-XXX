@@ -206,3 +206,22 @@ Managed runner opens the ComfyUI WebSocket using the prompt UUID as client ID, f
 Remote worker setup: start an operator-controlled, dedicated ComfyUI on remote loopback. Provide an owner-only (0600) SSH config JSON with exactly host, user, sshPort, localPort, remotePort, key and knownHosts fields; key and knownHosts are absolute canonical paths (no spaces). Pin a verified remote host key out of band in knownHosts; never auto-accept unknown keys. Use an installed trusted OpenSSH client, default /usr/bin/ssh or OMEGA_SSH_BIN absolute canonical path. The private key is not read into JS or logged. The tunnel process uses strict host checking, key-only batch operation, no shell command, no agent forwarding, and a loopback-only local forward. Register localPort as a normal logical GPU worker in the existing admin CLI. Keep the tunnel supervised separately. Stop the worker and reconcile any UNKNOWN jobs before changing an endpoint. The tunnel does not prove remote device identity, enforce remote GPU exclusivity or prevent another local process from binding a port after disconnection; this mode assumes a trusted operator host. No credentials supplied, remote infrastructure provisioned or external SSH session tested.
 
 Targeted tests: `node --test test/media-ops*.test.mjs`.
+
+## MEDIA-18–22: retention, graph editor and supervision
+
+From the Enterprise root, with existing private media queue mode:
+
+```sh
+node apps/web/media-maintenance-cli.mjs --models 8188 checkpoints
+node apps/web/media-maintenance-cli.mjs --migrate-queued /private/legacy/image-jobs.sqlite 2048 --legacy-stopped-and-idle
+node apps/web/media-maintenance-cli.mjs --purge JOB_ID --approve-delete
+node apps/web/media-maintenance-cli.mjs --supervise
+```
+
+The migration is an operator-initiated copy of QUEUED image jobs only, preserving UUID and using the original image graph builder. Stop all old servers/schedulers, reconcile RUNNING/UNKNOWN, ensure the backend is idle and retain the source as a read-only archive; never resume the old queue after cutover. The argument is declared required VRAM MiB; the original backend port is not pinned to the new job. It validates queued plans before copying; individual registration/enqueue transactions mean partial migration is possible and retry reuses the same IDs. Source DB, terminal jobs, and artifacts are not altered/migrated. Purge requires explicit approval of one terminal job and creates a durable tombstone (4096 maximum, fail closed); a SQLite trigger prevents reuse of purged UUIDs. This is logical removal, not secure erase or automatic retention; it does not delete files on ComfyUI.
+
+Video Studio contains a graph inspector/editor with topological grouping, parent references, scalar input edits and local JSON import/export. It cannot change topology, register or execute arbitrary graphs in the browser; use existing CLI preflight and register after operator review. Imported API-format Wan graph and MIT license are in integrations/vendor/bottube-wan; other families still require real exports and all model files remain operator-supplied. --models lists installed names from a strict local category; no download/deletion or model hash validation.
+
+Managed scheduler WebSocket progress now writes up to 256 sanitized events to SQLite; GPU Command Center reads them over same-origin HTTP with optional 2-second polling. It displays declared VRAM and latest node progress, not global video completion percentage. No browser WebSocket or live temperature display. Only managed scheduler records events. The separate --supervise process checks UNKNOWN jobs roughly every 15 seconds after each scan; only recorded successes attempt existing GET-only recovery, all other outcomes stay quarantined. No auto-retry, remote interrupt or worker restart. Keep backend trusted/dedicated and run operator processes explicitly. No live jobs deleted or migrated by the development change.
+
+Targeted test: `node --test test/media-maintenance.test.mjs`.
