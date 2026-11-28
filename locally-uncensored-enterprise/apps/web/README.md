@@ -225,3 +225,17 @@ Video Studio contains a graph inspector/editor with topological grouping, parent
 Managed scheduler WebSocket progress now writes up to 256 sanitized events to SQLite; GPU Command Center reads them over same-origin HTTP with optional 2-second polling. It displays declared VRAM and latest node progress, not global video completion percentage. No browser WebSocket or live temperature display. Only managed scheduler records events. The separate --supervise process checks UNKNOWN jobs roughly every 15 seconds after each scan; only recorded successes attempt existing GET-only recovery, all other outcomes stay quarantined. No auto-retry, remote interrupt or worker restart. Keep backend trusted/dedicated and run operator processes explicitly. No live jobs deleted or migrated by the development change.
 
 Targeted test: `node --test test/media-maintenance.test.mjs`.
+
+## ENT-31–34: local engine policy and voice
+
+Optional OMEGA_ENGINE_SETTINGS points to an operator-owned JSON file (0600) in an owner-only directory (0700), canonical path, no symlink. Example schema (adapt port and available resources):
+
+```json
+{"gpu":{"reserveMiB":512,"maxTemperature":80,"requireTemperature":false,"maxParallel":2},"voice":{"enabled":false,"language":"pl","sttPort":null}}
+```
+
+Defaults: 512 MiB reserve, 80 C maximum, maxParallel=2, no required thermal field, voice disabled. Managed scheduler loads policy at startup; use restart to apply changes. CLI parallelism is capped by policy, the existing require-temperature environment flag remains an additional restriction. This is a per-process limit, not a distributed quota. The managed path now checks graph topology, linked output indices/types, required and optional inputs, scalar limits and enumerated model choices against the intended backend's object_info. It also repeats idle/free-VRAM admission immediately before submission. Unsupported array literals/custom types are rejected conservatively. Preflight failure after claim currently quarantines the job under existing UNKNOWN semantics even if no POST occurred; operator may acknowledge only after checking the backend. The managed render timeout is shortened to 570 s to reserve time for preflight/progress setup under the existing lease. Legacy/manual paths remain available and do not enforce the new strict policy. A dedicated trusted backend is required, no concurrent out-of-band submissions. Model enumeration is not weight/hash validation.
+
+Audio Studio includes a read-only settings panel and opt-in local PL/EN voice panel. TTS uses installed /usr/bin/espeak, fixed arguments and text via stdin; output PCM WAV, temporary directory cleaned. STT accepts PCM16 WAV (8 MiB/120 s max, 1–2 channels, 8–48 kHz) and sends multipart to a trusted operator-configured loopback server implementing POST /v1/audio/transcriptions (model whisper-1). No external service or automatic download. Enable voice and configure sttPort for STT; leave null for TTS only. This is file-based request/response, not live microphone capture, neural TTS, duplex or WebRTC. Settings are edited only by the operator on disk, not the browser. On shared hosts the same-origin local boundary is not a multi-tenant authentication system.
+
+Targeted test: `node --test test/engine-policy.test.mjs` (requires Linux /usr/bin/espeak).

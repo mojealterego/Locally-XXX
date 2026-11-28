@@ -64,8 +64,8 @@ Jedna aplikacja z wewnętrznym launcherem kafelkowym (nie osobne APK dla każdej
 
 | ID | Wymaganie | Zależności | Stan |
 |---|---|---|---|
-| ENT-31 | Integrated Settings: provider registry, porty i ścieżki, GGUF/bundles, onboarding, memory/voice, tryby uprawnień i profile sprzętowo-generatywne oraz diagnostyka | ENT-12, ENT-14, ENT-18, V4-MODELS | OPEN |
-| ENT-32 | ComfyUI schema-aware workflow, image/video presets, walidacja model+VAE+encoder, reprodukowalność, OOM recovery i pomiar zasobów | ENT-12, ENT-31 | OPEN |
+| ENT-31 | Integrated Settings: provider registry, porty i ścieżki, GGUF/bundles, onboarding, memory/voice, tryby uprawnień i profile sprzętowo-generatywne oraz diagnostyka | ENT-12, ENT-14, ENT-18, V4-MODELS | PARTIAL: private operator GPU/voice profile, read-only Audio Studio settings; full settings UI/provider/GGUF lifecycle OPEN. |
+| ENT-32 | ComfyUI schema-aware workflow, image/video presets, walidacja model+VAE+encoder, reprodukowalność, OOM recovery i pomiar zasobów | ENT-12, ENT-31 | PARTIAL: immutable registry, one pinned Wan reference, strict per-backend schema/topology and model enum preflight in managed mode; real model execution and OOM recovery OPEN. |
 
 ENT-09/10/11: [dowody lokalne](OMEGA_ENT_TOOL_RUNTIME_EVIDENCE.md) — 17/17 testów PASS w wyizolowanym zestawie, bez usług zewnętrznych. Brak globalnego odbioru.
 
@@ -73,8 +73,8 @@ ENT-09/10/11: [dowody lokalne](OMEGA_ENT_TOOL_RUNTIME_EVIDENCE.md) — 17/17 tes
 
 | ID | Wymaganie | Zależności | Stan |
 |---|---|---|---|
-| ENT-33 | Rozproszona farma ComfyUI: discovery GPU, capability/lease, kolejki renderu, artefakty, retry/anulowanie, opcjonalny Run:ai adapter | ENT-04, ENT-12, ENT-32 | OPEN |
-| ENT-34 | WebRTC Voice AI: self-hosted STT/TTS, duplex/barge-in, autoryzowany signaling i TURN, jawna polityka retencji | ENT-05, ENT-12, V4-VOICE | OPEN |
+| ENT-33 | Rozproszona farma ComfyUI: discovery GPU, capability/lease, kolejki renderu, artefakty, retry/anulowanie, opcjonalny Run:ai adapter | ENT-04, ENT-12, ENT-32 | PARTIAL: durable FIFO, logical workers, telemetry-aware admission and repeat pre-submit gate, progress/recovery, SSH tunnel configuration; global quotas, actual cluster, cancellation and deployment OPEN. |
+| ENT-34 | WebRTC Voice AI: self-hosted STT/TTS, duplex/barge-in, autoryzowany signaling i TURN, jawna polityka retencji | ENT-05, ENT-12, V4-VOICE | PARTIAL: real local eSpeak PL/EN TTS, bounded WAV STT HTTP adapter, Audio Studio panel; actual STT model, WebRTC duplex/barge-in, TURN/auth signaling OPEN. |
 | ENT-35 | ZTNA remote access: OIDC/PKCE, tożsamość urządzenia, krótkotrwałe sesje, per-resource authorization, revocation i audyt | ENT-05, ENT-06, ENT-07, ENT-19 | OPEN |
 | ENT-36 | AGPL compliance i separacja niezależnych usług: SBOM/licencje, oferta Corresponding Source, granice integracji i analiza konkretnych zależności | ENT-10, ENT-17, ENT-24 | OPEN |
 
