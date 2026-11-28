@@ -226,3 +226,8 @@ Added opt-in local SQLite queue with immutable SHA-256 workflow versions, CLI-ma
 ### 2026-11-28 — MEDIA-12 / MEDIA-16: automatic dispatch and read-only history recovery
 
 Added opt-in local scheduler CLI, atomic FIFO claimNext, bounded per-process parallelism, signal shutdown and durable quarantine; GET-only successful-history recovery with transactional state recheck. MS-01..05 and MQ-01..06 regression: 11/11 PASS; CLI startup/SIGTERM smoke PASS. No automatic retries or failed/absent-history release. MEDIA-12 implemented/scoped tested, MEDIA-16 partial; live GPU, full build, browser E2E, telemetry and remaining media milestones OPEN. [Evidence](OMEGA_MEDIA_SCHEDULER_2026-11-28.md). GATE-09 OPEN.
+
+
+### 2026-11-28 — MEDIA-13–17: managed GPU operations
+
+Added telemetry-aware local admission (VRAM, optional thermal data, idle backend), four-family API graph preflight and durable registration, prompt-correlated WebSocket progress to CLI, GET-only queue/history diagnosis, and operator-managed OpenSSH loopback tunnel configuration. MO-01..10 targeted 10/10 PASS using isolated exact module sources and exact queue class prefix; actual SQLite, HTTP and WebSocket host tests, no live GPU. MEDIA-13–17 PARTIAL: physical sensor data, real model graphs/weights, UI progress, automatic reconciliation, live authenticated SSH and complete regression/build remain OPEN. No deployment or paid service. [Evidence](OMEGA_MEDIA_OPS_2026-11-28.md). GATE-09 OPEN.

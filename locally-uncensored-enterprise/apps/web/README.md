@@ -180,3 +180,29 @@ node apps/web/media-scheduler-cli.mjs --recover JOB_ID
 Recovery performs a single bounded history query and, for a recorded successful completion, fetches and validates the declared output. It uses only GET and never resubmits. Missing, incomplete, failed or unavailable history leaves UNKNOWN unchanged. A competing acknowledgement invalidates the recovery write. Exit 0 indicates recovered, 2 not recovered, 1 a configuration or execution error. This assumes trusted dedicated backend and preserved history; no proof of model execution, cancellation, or hardware identity is supplied.
 
 Targeted regression: `node --test test/media-queue.test.mjs test/media-scheduler.test.mjs`.
+
+## Managed GPU operations (MEDIA-13–17)
+
+From the Enterprise root, in the same exclusive local media queue mode:
+
+```sh
+node apps/web/media-ops-cli.mjs --families
+node apps/web/media-ops-cli.mjs --telemetry 8188
+node apps/web/media-ops-cli.mjs --register wan workflow.json 8188
+node apps/web/media-ops-cli.mjs --manage --approve-all-queued 2
+node apps/web/media-ops-cli.mjs --inspect JOB_ID
+node apps/web/media-ops-cli.mjs --recover-success JOB_ID
+node apps/web/media-ops-cli.mjs --tunnel ssh-config.json
+```
+
+Choose family `wan`, `ltx`, `hunyuan` or `animatediff`; use the upstream links emitted by --families and export a real API graph. Use the existing workflow wrapper, kind video, and prefix its id with the chosen family plus a hyphen. Registration verifies installed node classes, required input presence, string enum values and output node flag on the specified local backend, then stores the immutable graph in SQLite. This is a partial preflight, not proof of model identity, graph execution, type compatibility or installed weights. Check every intended backend separately. No models or graphs are downloaded or executed during registration.
+
+--manage is an opt-in alternative to the existing scheduler, not an additional scheduler to launch simultaneously. It authorizes all existing and future queued jobs while active. It queries /system_stats and /queue for each idle logical worker, requires a single reported GPU, skips missing/invalid telemetry or nonempty backend queue, and admits against min(declared VRAM, reported total, reported free minus 512 MiB). Temperature is optional if reported; above 80 C is rejected. Set OMEGA_MEDIA_REQUIRE_TEMPERATURE=1 to reject missing temperature; utilization is informational only. Standard ComfyUI may not report either temperature or utilization. Telemetry is a snapshot, not hardware attestation or continuous throttling. Existing manual and legacy scheduler paths still use declared VRAM and can bypass this policy; use only managed mode if this policy is required. Trust dedicated ComfyUI backends, one physical GPU per logical worker, no other submitters.
+
+Managed runner opens the ComfyUI WebSocket using the prompt UUID as client ID, filters prompt-scoped events, emits NDJSON to stdout and limits progress logging to roughly 4 Hz. It falls back to HTTP polling if the WebSocket is unavailable. These events are informational only; completion still requires the existing artifact verification. No browser progress panel or persisted event history yet.
+
+--inspect queries history and queue without submitting; reports RUNNING, PENDING, SUCCESS_RECORDED, FAILED_RECORDED, ABSENT_UNKNOWN or CONFLICT_UNKNOWN. --recover-success attempts existing GET-only artifact recovery only on recorded success; other states stay quarantined. No automatic requeue, cancellation or release after errors.
+
+Remote worker setup: start an operator-controlled, dedicated ComfyUI on remote loopback. Provide an owner-only (0600) SSH config JSON with exactly host, user, sshPort, localPort, remotePort, key and knownHosts fields; key and knownHosts are absolute canonical paths (no spaces). Pin a verified remote host key out of band in knownHosts; never auto-accept unknown keys. Use an installed trusted OpenSSH client, default /usr/bin/ssh or OMEGA_SSH_BIN absolute canonical path. The private key is not read into JS or logged. The tunnel process uses strict host checking, key-only batch operation, no shell command, no agent forwarding, and a loopback-only local forward. Register localPort as a normal logical GPU worker in the existing admin CLI. Keep the tunnel supervised separately. Stop the worker and reconcile any UNKNOWN jobs before changing an endpoint. The tunnel does not prove remote device identity, enforce remote GPU exclusivity or prevent another local process from binding a port after disconnection; this mode assumes a trusted operator host. No credentials supplied, remote infrastructure provisioned or external SSH session tested.
+
+Targeted tests: `node --test test/media-ops*.test.mjs`.
