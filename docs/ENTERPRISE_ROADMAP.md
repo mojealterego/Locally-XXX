@@ -75,8 +75,8 @@ ENT-09/10/11: [dowody lokalne](OMEGA_ENT_TOOL_RUNTIME_EVIDENCE.md) — 17/17 tes
 |---|---|---|---|
 | ENT-33 | Rozproszona farma ComfyUI: discovery GPU, capability/lease, kolejki renderu, artefakty, retry/anulowanie, opcjonalny Run:ai adapter | ENT-04, ENT-12, ENT-32 | PARTIAL: durable FIFO, logical workers, telemetry-aware admission and repeat pre-submit gate, progress/recovery, SSH tunnel configuration; global quotas, actual cluster, cancellation and deployment OPEN. |
 | ENT-34 | WebRTC Voice AI: self-hosted STT/TTS, duplex/barge-in, autoryzowany signaling i TURN, jawna polityka retencji | ENT-05, ENT-12, V4-VOICE | PARTIAL: real local eSpeak PL/EN TTS, bounded WAV STT HTTP adapter, Audio Studio panel; actual STT model, WebRTC duplex/barge-in, TURN/auth signaling OPEN. |
-| ENT-35 | ZTNA remote access: OIDC/PKCE, tożsamość urządzenia, krótkotrwałe sesje, per-resource authorization, revocation i audyt | ENT-05, ENT-06, ENT-07, ENT-19 | OPEN |
-| ENT-36 | AGPL compliance i separacja niezależnych usług: SBOM/licencje, oferta Corresponding Source, granice integracji i analiza konkretnych zależności | ENT-10, ENT-17, ENT-24 | OPEN |
+| ENT-35 | ZTNA remote access: OIDC/PKCE, tożsamość urządzenia, krótkotrwałe sesje, per-resource authorization, revocation i audyt | ENT-05, ENT-06, ENT-07, ENT-19 | PARTIAL: opt-in local OIDC/PDP resource-read gate, Ed25519 device proof, durable nonce/revocation/audit, scoped GPU telemetry; PKCE, remote tunnel/client, hardware identity and full E2E OPEN. |
+| ENT-36 | AGPL compliance i separacja niezależnych usług: SBOM/licencje, oferta Corresponding Source, granice integracji i analiza konkretnych zależności | ENT-10, ENT-17, ENT-24 | PARTIAL: deterministic direct manifest inventory CLI, unresolved versions and missing licenses explicit; resolved transitive SBOM, AGPL compliance review and dependency scan OPEN. |
 
 [ENTERPRISE_MEDIA_REMOTE_SPEC.md](ENTERPRISE_MEDIA_REMOTE_SPEC.md) doprecyzowuje także ENT-24/28/29 (rejestr, bezpośredni chat, SSE, action bar), nie dublując wcześniejszych wymagań. [Dowody ENT-12/15/16](OMEGA_ENT_RESOURCE_EVIDENCE.md): 15 nowych testów + 17 regresji PASS, bez fizycznego GPU lub klastra.
 
@@ -92,8 +92,8 @@ ENT-13/14/18: [dowody pierwszego web shell](OMEGA_ENT_UI_EVIDENCE.md) — 9 loka
 
 | ID | Wymaganie | Zależności | Stan |
 |---|---|---|---|
-| ENT-37 | Prywatny konwerter JPG/PNG/WebP, docelowo PDF/HEIC/SVG, intake do RAG | ENT-18, ENT-10 | PARTIAL: browser Canvas JPG/PNG/WebP, magic bytes, limit 25 MiB i 24 MP. PDF/HEIC/SVG i browser E2E OPEN |
-| ENT-38 | JSON toolkit z CLI i walidacją IDE | ENT-13, ENT-18 | PARTIAL: JSON pretty/minify/YAML/ENV, limit 1 MiB, testy. Automatyczny AST hook i browser E2E OPEN |
+| ENT-37 | Prywatny konwerter JPG/PNG/WebP, docelowo PDF/HEIC/SVG, intake do RAG | ENT-18, ENT-10 | PARTIAL: local JPG/PNG/WebP raster conversion plus single-page PDF export; PDF/HEIC/SVG input and RAG intake OPEN. |
+| ENT-38 | JSON toolkit z CLI i walidacją IDE | ENT-13, ENT-18 | PARTIAL: strict duplicate/unsafe key/number rejection, deterministic canonical JSON, JSON Pointer UI, existing CLI formatter; IDE E2E and full regression OPEN. |
 | ENT-39 | Pinned offline knowledge awesome-local-llm oraz RAG pgvector | ENT-15, ENT-18 | PARTIAL: README+LICENSE MIT z SHA upstream, wyszukiwanie słów, deterministyczne fragmenty z cytowaniem, adaptacja Ollama /api/embed (768) i transakcja pgvector. Rzeczywisty embedding i DB E2E OPEN |
 | ENT-40 | Kalkulator stawek i serwer MCP dla Agenta Biznesowego | ENT-14, ENT-18 | PARTIAL: lokalny kalkulator i MCP stdio 2025-11-25 (tools/list, tools/call), test subprocess. Integracja OMAt, fiskalna i zewnętrzne systemy OPEN |
 

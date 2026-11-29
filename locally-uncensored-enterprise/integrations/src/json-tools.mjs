@@ -1,8 +1,9 @@
+import {strictJson,canonicalJson} from './json-inspect.mjs';
 const bad = (why) => { throw new Error(`JSON tool: ${why}`); };
 export function parseJsonDocument(source) {
   if (typeof source !== 'string' || new TextEncoder().encode(source).byteLength > 1024 * 1024) bad('invalid size');
   let data;
-  try { data = JSON.parse(source); } catch { bad('invalid JSON'); }
+  try { data = strictJson(source); } catch { bad('invalid JSON'); }
   let nodes = 0;
   const walk = (value, depth) => {
     if (++nodes > 20000 || depth > 48) bad('structure limit');
@@ -50,8 +51,9 @@ function env(value) {
   return rows.join('\n') + (rows.length ? '\n' : '');
 }
 export function formatJson(source, mode = 'pretty', indent = 2) {
-  if (!['pretty','minify','yaml','env'].includes(mode) || ![2,4].includes(indent)) bad('invalid format');
+  if (!['pretty','minify','yaml','env','canonical'].includes(mode) || ![2,4].includes(indent)) bad('invalid format');
   const data = parseJsonDocument(source);
+  if (mode === 'canonical') return canonicalJson(source);
   if (mode === 'pretty') return JSON.stringify(data, null, indent) + '\n';
   if (mode === 'minify') return JSON.stringify(data) + '\n';
   if (mode === 'yaml') return yaml(data) + '\n';

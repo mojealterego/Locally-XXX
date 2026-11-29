@@ -239,3 +239,7 @@ Added explicit terminal-job purge with SQLite UUID tombstones; queued-only legac
 ### 2026-11-28 — ENT-31–34: engine policy, strict ComfyUI admission and local voice
 
 Added validated private operator GPU/voice profile, local read-only settings and voice API, strict intended-backend graph preflight (links, types, enum and ranges), managed scheduler policy cap and repeated admission before submission; Audio Studio PL/EN TTS/STT panel. EP-01..05 5/5 PASS with native Node HTTP, real eSpeak PCM WAV, modeled ComfyUI and STT service. Browser module syntax PASS. Full checkout blocked by DNS; source wiring not end-to-end tested; actual STT model, real GPU/model execution, complete settings UI, WebRTC, TURN, distributed quotas and build OPEN. ENT-31–34 PARTIAL, GATE-09 OPEN. [Evidence](OMEGA_ENT31_34_ENGINE_VOICE_2026-11-28.md).
+
+### 2026-11-29 — ENT-35–38: device read proof, manifest inventory, PDF export and strict JSON
+
+Added opt-in signed device/resource read gate (Ed25519, nonce replay defense, OIDC/PDP wiring, durable revocation/audit), direct dependency inventory CLI, local raster-to-PDF export, strict JSON and deterministic serialization/JSON Pointer. Seven isolated host tests PASS; actual JPEG rendered from exported PDF by Poppler and pixel verified. Source integration via pinned edits, full build/E2E NOT_RUN. ENT-35–38 PARTIAL; no complete SBOM, PKCE, actual remote connection or HEIC/SVG/PDF input. [Evidence](OMEGA_ENT35_38_DEVICE_TOOLS_2026-11-29.md). GATE-09 OPEN.

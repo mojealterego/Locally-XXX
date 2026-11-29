@@ -1,3 +1,4 @@
+import {jpegPdf} from './raster-pdf.mjs';
 const fail=()=>{throw Error('Unsupported or unsafe local image conversion')};
 const formats={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
 export function sniffRaster(header){
@@ -24,3 +25,5 @@ export async function convertRaster(file,target,{decode=globalThis.createImageBi
   return {blob,extension:formats[target],width:picture.width,height:picture.height};
  }finally{picture.close?.()}
 }
+
+export async function convertRasterPdf(file,options={}){const r=await convertRaster(file,'image/jpeg',options);const bytes=jpegPdf(await r.blob.arrayBuffer(),r.width,r.height);return {...r,blob:new Blob([bytes],{type:'application/pdf'}),extension:'pdf'}}
