@@ -94,8 +94,8 @@ ENT-13/14/18: [dowody pierwszego web shell](OMEGA_ENT_UI_EVIDENCE.md) — 9 loka
 |---|---|---|---|
 | ENT-37 | Prywatny konwerter JPG/PNG/WebP, docelowo PDF/HEIC/SVG, intake do RAG | ENT-18, ENT-10 | PARTIAL: local JPG/PNG/WebP raster conversion plus single-page PDF export; PDF/HEIC/SVG input and RAG intake OPEN. |
 | ENT-38 | JSON toolkit z CLI i walidacją IDE | ENT-13, ENT-18 | PARTIAL: strict duplicate/unsafe key/number rejection, deterministic canonical JSON, JSON Pointer UI, existing CLI formatter; IDE E2E and full regression OPEN. |
-| ENT-39 | Pinned offline knowledge awesome-local-llm oraz RAG pgvector | ENT-15, ENT-18 | PARTIAL: README+LICENSE MIT z SHA upstream, wyszukiwanie słów, deterministyczne fragmenty z cytowaniem, adaptacja Ollama /api/embed (768) i transakcja pgvector. Rzeczywisty embedding i DB E2E OPEN |
-| ENT-40 | Kalkulator stawek i serwer MCP dla Agenta Biznesowego | ENT-14, ENT-18 | PARTIAL: lokalny kalkulator i MCP stdio 2025-11-25 (tools/list, tools/call), test subprocess. Integracja OMAt, fiskalna i zewnętrzne systemy OPEN |
+| ENT-39 | Pinned offline knowledge awesome-local-llm oraz RAG pgvector | ENT-15, ENT-18 | PARTIAL: pinned knowledge CLI BM25 exact-token ranking, Polish folding, browser blob integrity and cited line retrieval; existing pgvector ingestion unchanged; semantic query and full RAG integration OPEN. |
+| ENT-40 | Kalkulator stawek i serwer MCP dla Agenta Biznesowego | ENT-14, ENT-18 | PARTIAL: existing rate tool plus project quote in integer minor units, explicit VAT/deposit/contingency, actual MCP subprocess PASS, UI source wired; full Business Agent workflow OPEN. |
 
 [Dowody, licencje i ograniczenia](OMEGA_ENT_EXTERNAL_INTEGRATIONS.md). 16/16 lokalnych testów PASS. GATE-09 wszystkich czterech punktów OPEN.
 
@@ -103,8 +103,8 @@ ENT-13/14/18: [dowody pierwszego web shell](OMEGA_ENT_UI_EVIDENCE.md) — 9 loka
 
 | ID | Wymaganie | Zależności | Status |
 |---|---|---|---|
-| ENT-41 | Wspólny indeks katalogów inspirowany discogs-viewer: wyszukiwanie, filtry, sortowanie i paginacja w Model Manager, Agent Registry oraz launcherze | ENT-18, ENT-28, ENT-31 | PARTIAL: typed/validated data snapshot (50k rows max), lokalny AND search z polskimi diakrytykami, kategorie/tagi/lata, deterministyczne sortowanie, paginacja; interfejs live w launcherze. Dedykowane widoki Agent Registry i Model Manager, browser E2E i wydajność 50k na telefonie OPEN |
-| ENT-42 | Poprawna geometria wbudowanego symulatora urządzeń i adaptacyjnego iframe | ENT-13, ENT-30 | PARTIAL: obliczenia viewportLayout i zintegrowany resize w IDE; bez nadmiernego zoomu, dopasowanie szerokości i wysokości. Rzeczywisty browser i Android/iOS simulators OPEN |
+| ENT-41 | Wspólny indeks katalogów inspirowany discogs-viewer: wyszukiwanie, filtry, sortowanie i paginacja w Model Manager, Agent Registry oraz launcherze | ENT-18, ENT-28, ENT-31 | PARTIAL: common validated model/agent row adapter, existing catalog search and bounded pagination wired in both views; full browser regression and cross-catalog persistence OPEN. |
+| ENT-42 | Poprawna geometria wbudowanego symulatora urządzeń i adaptacyjnego iframe | ENT-13, ENT-30 | PARTIAL: orientation, DPR reporting and responsive logical preview geometry wired in IDE, pure geometry tests PASS; actual browser/device E2E OPEN. |
 | ENT-43 | Gradientowy przydział tokenów dla historycznych segmentów z gwarantowanym budżetem i ochroną współczesnego horyzontu | ENT-15, ENT-31 | PARTIAL: deterministyczny largest-remainder integer apportionment, wagi exp(-decay*age) ograniczone do [0.1,1], wspólny budżet, chronione system/recent/pinned, rzeczywiste liczenie przez dostarczony tokenizer callback. Testy jednostkowe i regresyjne PASS; ewaluacja semantyczna, produkcyjny tokenizer/model/VRAM E2E OPEN |
 
 [Dowody i ograniczenia](OMEGA_ENT_CATALOG_VIEWPORT_CONTEXT_EVIDENCE.md). Nowe testy: 12/12 PASS; ponownie wykonane wybrane historyczne testy CTX-01..05: 5/5 PASS. Brak zewnętrznych zależności, żadnego kosztownego CI. GATE-09 OPEN.

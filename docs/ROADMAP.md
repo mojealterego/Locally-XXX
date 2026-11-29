@@ -243,3 +243,7 @@ Added validated private operator GPU/voice profile, local read-only settings and
 ### 2026-11-29 — ENT-35–38: device read proof, manifest inventory, PDF export and strict JSON
 
 Added opt-in signed device/resource read gate (Ed25519, nonce replay defense, OIDC/PDP wiring, durable revocation/audit), direct dependency inventory CLI, local raster-to-PDF export, strict JSON and deterministic serialization/JSON Pointer. Seven isolated host tests PASS; actual JPEG rendered from exported PDF by Poppler and pixel verified. Source integration via pinned edits, full build/E2E NOT_RUN. ENT-35–38 PARTIAL; no complete SBOM, PKCE, actual remote connection or HEIC/SVG/PDF input. [Evidence](OMEGA_ENT35_38_DEVICE_TOOLS_2026-11-29.md). GATE-09 OPEN.
+
+### 2026-11-29 — ENT-39–42: ranked knowledge, business quoting, common catalogs and viewport
+
+Implemented bounded BM25 exact-token Polish-folded ranking and cited untrusted retrieval, pinned browser source integrity check, integer project quote with actual MCP stdio tool, shared model/agent catalog adapters and bounded UI paging, orientation-aware logical preview with nominal DPR reporting. KN/BZ/CA/VP tests 9/9 PASS on exact isolated modules including real MCP subprocess and legacy rate contract. Existing pgvector ingestion unchanged, no semantic query or actual browser/device integration test. ENT-39–42 PARTIAL; full build/regression OPEN. [Evidence](OMEGA_ENT39_42_KNOWLEDGE_BUSINESS_CATALOG_2026-11-29.md). GATE-09 OPEN.

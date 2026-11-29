@@ -1,3 +1,4 @@
+import {rankKnowledge} from './enterprise-utilities.mjs';
 import {createHash} from 'node:crypto';
 const fail=()=>{throw Error('Untrusted knowledge import rejected')};
 const SHA=/^[0-9a-f]{40}$/;const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -17,9 +18,8 @@ export function chunkKnowledge(markdown,{sourceRepo,commit,path='README.md'}={})
  emit(lines.length);if(!out.length||out.length>1000)fail();return Object.freeze({documentId:doc,source,sourceSha256:sha(markdown),chunks:out});
 }
 export function searchKnowledge(index,query,{limit=5}={}){
- if(!index||!Array.isArray(index.chunks)||typeof query!=='string'||query.length<2||query.length>300||!Number.isInteger(limit)||limit<1||limit>20)fail();
- const terms=[...new Set(query.toLocaleLowerCase('en').match(/[\p{L}\p{N}]{2,}/gu)??[])].slice(0,20);if(!terms.length)fail();
- return index.chunks.map(c=>{const body=(c.heading+' '+c.content).toLocaleLowerCase('en');const hits=terms.reduce((a,t)=>a+(body.includes(t)?1:0),0);return {id:c.id,source:c.source,lineStart:c.lineStart,lineEnd:c.lineEnd,heading:c.heading,excerpt:c.content.slice(0,900),score:hits,untrusted:true}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,limit);
+ if(typeof query!=='string'||query.length<2)fail();
+ return rankKnowledge(index,query,{limit});
 }
 export async function indexPgvector({pool,tenant,embeddingModel,index,embed}){
  if(!UUID.test(tenant)||typeof embeddingModel!=='string'||!/^[\w./-]{1,128}$/.test(embeddingModel)||!index?.chunks?.length||index.chunks.length>1000||typeof embed!=='function'||typeof pool?.connect!=='function')fail();
