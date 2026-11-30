@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync,existsSync,symlinkSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {restoreStagedDocs} from '../scripts/restore-staged-docs.mjs';
+const hash=(alg,b)=>createHash(alg).update(b).digest('hex');
+const oid=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const git=(dir,...args)=>execFileSync('git',['-C',dir,...args],{encoding:'utf8'}).trim();
+function setup(t){
+ const root=mkdtempSync(join(tmpdir(),'mig003-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
+ const source=join(root,'source'),stage=join(root,'migration/staged/locally-uncensored');mkdirSync(join(source,'docs'),{recursive:true});mkdirSync(join(stage,'docs'),{recursive:true});mkdirSync(join(root,'docs'));
+ git(source,'init','-q','-b','main');git(source,'config','user.name','Test');git(source,'config','user.email','test@example.invalid');
+ const files={'README.md':Buffer.from('pinned source\n'),'docs/demo.gif':Buffer.alloc(1782428,0x89),'docs/social-preview.png':Buffer.alloc(4724490,0xf8)};
+ for(const [p,b] of Object.entries(files))writeFileSync(join(source,p),b);
+ git(source,'add','.');git(source,'commit','-qm','fixture');const expectedSha=git(source,'rev-parse','HEAD');
+ const entries=Object.entries(files).map(([path,b])=>({path,mode:'100644',git_sha1:oid(b),bytes:b.length}));
+ const index=Buffer.from(JSON.stringify({schema:1,source_commit:expectedSha,file_count:entries.length,total_bytes:entries.reduce((n,e)=>n+e.bytes,0),files:entries}));writeFileSync(join(root,'docs/UPSTREAM_FILE_INDEX.json'),index);writeFileSync(join(stage,'README.md'),files['README.md']);
+ return {root,source,stage,files,expectedSha,expectedIndexSha256:hash('sha256',index)};
+}
+test('MIG-003-01 real Git binary recovery, byte identity, strict final check, idempotence',t=>{const f=setup(t);const dry=restoreStagedDocs(f);assert.equal(dry.status,'documentation-incomplete');assert.equal(dry.restored.length,0);assert.equal(existsSync(join(f.stage,'docs/demo.gif')),false);const r=restoreStagedDocs({...f,apply:true});assert.equal(r.status,'complete');assert.equal(r.files,3);assert.deepEqual(r.restored,['docs/demo.gif','docs/social-preview.png']);for(const p of r.restored)assert.deepEqual(readFileSync(join(f.stage,p)),f.files[p]);assert.deepEqual(restoreStagedDocs({...f,apply:true}).restored,[])});
+test('MIG-003-02 rejects existing corruption, never overwrites',t=>{const f=setup(t);writeFileSync(join(f.stage,'README.md'),'bad');assert.throws(()=>restoreStagedDocs({...f,apply:true}));assert.equal(readFileSync(join(f.stage,'README.md'),'utf8'),'bad');assert.equal(existsSync(join(f.stage,'docs/demo.gif')),false)});
+test('MIG-003-03 pinned Git objects used rather than changed working tree',t=>{const f=setup(t);writeFileSync(join(f.source,'docs/demo.gif'),'changed');const r=restoreStagedDocs({...f,apply:true});assert.equal(r.status,'complete');assert.deepEqual(readFileSync(join(f.stage,'docs/demo.gif')),f.files['docs/demo.gif'])});
+test('MIG-003-04 rejects invalid pin and corrupt index without writing assets',t=>{const f=setup(t);assert.throws(()=>restoreStagedDocs({...f,expectedSha:'a'.repeat(40),apply:true}));assert.throws(()=>restoreStagedDocs({...f,expectedIndexSha256:'b'.repeat(64),apply:true}));assert.equal(existsSync(join(f.stage,'docs/demo.gif')),false)});
+test('MIG-003-05 rejects destination symlink, no write to target',t=>{const f=setup(t);const outside=join(f.root,'outside');writeFileSync(outside,'safe');symlinkSync(outside,join(f.stage,'docs/demo.gif'));assert.throws(()=>restoreStagedDocs({...f,apply:true}));assert.equal(readFileSync(outside,'utf8'),'safe')});
+test('MIG-003-06 missing Git source fails closed and leaves no repair lock',t=>{const f=setup(t);assert.throws(()=>restoreStagedDocs({...f,source:join(f.root,'nonexistent'),apply:true}));assert.equal(existsSync(join(f.stage,'docs/demo.gif')),false);assert.equal(existsSync(join(f.root,'.omega-stage-restore.lock')),false)});
+test('MIG-003-07 missing second Git blob leaves both assets unpublished',t=>{const f=setup(t);const hash=oid(f.files['docs/social-preview.png']);rmSync(join(f.source,'.git','objects',hash.slice(0,2),hash.slice(2)));assert.throws(()=>restoreStagedDocs({...f,apply:true}));assert.equal(existsSync(join(f.stage,'docs/demo.gif')),false);assert.equal(existsSync(join(f.stage,'docs/social-preview.png')),false);assert.equal(existsSync(join(f.root,'.omega-stage-restore.lock')),false)});
+test('MIG-003-08 interrupted repair resumes only missing asset and respects existing lock',t=>{const f=setup(t);writeFileSync(join(f.stage,'docs/demo.gif'),f.files['docs/demo.gif']);const lock=join(f.root,'.omega-stage-restore.lock');writeFileSync(lock,'held',{mode:0o600});assert.throws(()=>restoreStagedDocs({...f,apply:true}));assert.equal(readFileSync(lock,'utf8'),'held');assert.equal(existsSync(join(f.stage,'docs/social-preview.png')),false);rmSync(lock);const r=restoreStagedDocs({...f,apply:true});assert.deepEqual(r.restored,['docs/social-preview.png']);assert.deepEqual(readFileSync(join(f.stage,'docs/demo.gif')),f.files['docs/demo.gif']);assert.equal(r.status,'complete')});
