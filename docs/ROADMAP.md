@@ -247,3 +247,7 @@ Added opt-in signed device/resource read gate (Ed25519, nonce replay defense, OI
 ### 2026-11-29 — ENT-39–42: ranked knowledge, business quoting, common catalogs and viewport
 
 Implemented bounded BM25 exact-token Polish-folded ranking and cited untrusted retrieval, pinned browser source integrity check, integer project quote with actual MCP stdio tool, shared model/agent catalog adapters and bounded UI paging, orientation-aware logical preview with nominal DPR reporting. KN/BZ/CA/VP tests 9/9 PASS on exact isolated modules including real MCP subprocess and legacy rate contract. Existing pgvector ingestion unchanged, no semantic query or actual browser/device integration test. ENT-39–42 PARTIAL; full build/regression OPEN. [Evidence](OMEGA_ENT39_42_KNOWLEDGE_BUSINESS_CATALOG_2026-11-29.md). GATE-09 OPEN.
+
+### 2026-11-30 — ENT-43–46: context/cloud security hardening
+
+Added shared context cancellation/deadline, explicit provider-model allowlist, revalidation after asynchronous authorization, bounded master-key read and POSIX descriptor/link protections, SSE backpressure and output/deadline/expiry guards. Exact isolated source and existing context regression: 12/12 PASS (7 new + 5 legacy), native SQLite/crypto/HTTP with controlled provider and PDP. Enabled cloud executable now requires OMEGA_CLOUD_ALLOWED_MODELS; start wiring and full build NOT_RUN. Existing AGENTS.md retained; no requirement marked DONE, ENT-43–46 PARTIAL; remaining scope and earlier gates not closed. [Evidence](OMEGA_ENT43_46_CLOUD_HARDENING_2026-11-30.md). GATE-09 OPEN.
