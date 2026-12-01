@@ -6,6 +6,7 @@ import os
 import re
 import stat
 import tempfile
+import unicodedata
 import zipfile
 from pathlib import Path
 from scripts.security_scan import read_regular
@@ -15,30 +16,69 @@ NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z')
 MAX_TOTAL=20*1024**3
 MAX_PART=64*1024**2
 
+WINDOWS_RESERVED = re.compile(r'(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])\Z')
+
+
 def check_zip(path):
     with zipfile.ZipFile(path) as z:
-        entries=z.infolist(); seen=set(); total=0
+        entries=z.infolist(); nodes={}; explicit=set(); total=0
         if not entries or len(entries)>20000: raise ValueError('ZIP entry limit')
         for e in entries:
-            name=e.filename.rstrip('/'); mode=e.external_attr>>16; kind=stat.S_IFMT(mode)
-            if not name or any(x in ('','.','..') for x in name.split('/')) or re.search(r'[\\:\x00-\x1f\x7f]',name) or name.casefold() in seen: raise ValueError('unsafe or duplicate ZIP path')
-            seen.add(name.casefold()); total+=e.file_size
-            if kind not in (0,stat.S_IFREG,stat.S_IFDIR) or e.flag_bits&1 or e.compress_type not in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED) or e.file_size>256*1024**2 or total>2*1024**3: raise ValueError('unsupported ZIP entry or expansion limit')
-            if not e.is_dir():
-                with z.open(e) as f:
-                    n=0
-                    while chunk:=f.read(1024**2):
-                        n+=len(chunk)
-                        if n>e.file_size: raise ValueError('ZIP expansion exceeded')
-                    if n!=e.file_size: raise ValueError('ZIP size mismatch')
+            directory=e.is_dir()
+            name=e.filename[:-1] if directory else e.filename
+            parts=name.split('/')
+            if e.orig_filename!=e.filename or len(parts)>64 or len(name.encode('utf-8'))>4096 or re.search(r'[\\:\x00-\x1f\x7f<>"|?*]',name):
+                raise ValueError('unsafe ZIP path')
+            keys=[]
+            for part in parts:
+                key=unicodedata.normalize('NFC',part).casefold()
+                if not part or part in ('.','..') or part.endswith(('.', ' ')) or len(part.encode('utf-8'))>255 or key=='.git' or WINDOWS_RESERVED.fullmatch(key.split('.')[0]):
+                    raise ValueError('unsafe ZIP component')
+                keys.append(key)
+            for i in range(1,len(parts)+1):
+                key=tuple(keys[:i]); node=(tuple(parts[:i]),directory or i<len(parts))
+                if key in nodes and nodes[key]!=node: raise ValueError('ZIP path alias or file-directory collision')
+                nodes[key]=node
+                if len(nodes)>100000: raise ValueError('ZIP hierarchy limit')
+            if key in explicit: raise ValueError('duplicate ZIP path')
+            explicit.add(key); total+=e.file_size
+            kind=stat.S_IFMT(e.external_attr>>16)
+            if kind not in (0,stat.S_IFDIR if directory else stat.S_IFREG) or (directory and e.file_size!=0) or e.flag_bits&1 or e.compress_type not in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED) or e.file_size>256*1024**2 or total>2*1024**3: raise ValueError('unsupported ZIP entry or expansion limit')
+            with z.open(e) as f:
+                n=0
+                while chunk:=f.read(1024**2):
+                    n+=len(chunk)
+                    if n>e.file_size: raise ValueError('ZIP expansion exceeded')
+                if n!=e.file_size: raise ValueError('ZIP size mismatch')
         return len(entries)
+
+
+def _unique_object(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result: raise ValueError('duplicate manifest key')
+        result[key]=value
+    return result
+
+
+def _reject_constant(_):
+    raise ValueError('nonfinite manifest value')
+
+
+def _manifest(raw):
+    try:
+        result=json.loads(raw,object_pairs_hook=_unique_object,parse_constant=_reject_constant,parse_float=_reject_constant)
+    except (RecursionError,UnicodeDecodeError) as e:
+        raise ValueError('invalid manifest encoding or nesting') from e
+    if not isinstance(result,dict): raise ValueError('invalid manifest root')
+    return result
 
 def restore(directory,trusted_manifest_sha256,output):
     directory=Path(os.path.abspath(directory)); output=Path(output)
     if directory.is_symlink() or not directory.is_dir() or not HEX.fullmatch(trusted_manifest_sha256): raise ValueError('invalid bundle or trusted manifest SHA')
     raw=read_regular(directory/'manifest.json',1024**2)
     if hashlib.sha256(raw).hexdigest()!=trusted_manifest_sha256: raise ValueError('manifest digest mismatch')
-    m=json.loads(raw); size=m.get('size_bytes'); parts=m.get('parts'); name=m.get('file_name')
+    m=_manifest(raw); size=m.get('size_bytes'); parts=m.get('parts'); name=m.get('file_name')
     if m.get('schema')!='omega-chunks-v1' or not isinstance(name,str) or not NAME.fullmatch(name) or type(size) is not int or not 0<size<=MAX_TOTAL or not isinstance(parts,list) or not 0<len(parts)<=4096 or not isinstance(m.get('sha256'),str) or not HEX.fullmatch(m['sha256']): raise ValueError('invalid manifest')
     seen=set(); total=0
     for p in parts:
