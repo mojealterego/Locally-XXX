@@ -1,0 +1,31 @@
+{
+  "format": "base64-concatenated",
+  "source_repo": "PurpleDoubleD/locally-uncensored",
+  "source_commit": "6d96ab92e827e0471586c6291c78067b495ef44a",
+  "target": "migration/staged/locally-uncensored/docs/social-preview.png",
+  "expected_git_blob_sha1": "4575fa740cfa53d1679c690afcec0f8db39cf773",
+  "expected_bytes": 4724490,
+  "base64_bytes": 6299320,
+  "parts": [
+    {
+      "path": "migration/recovery/MIG-003/social-preview.png.b64.00",
+      "sha": "1fe1bcc1f662a234dfaf11df1e4a372898a6228a",
+      "size": 1575000
+    },
+    {
+      "path": "migration/recovery/MIG-003/social-preview.png.b64.01",
+      "sha": "ba522bd960838623b0b9d1d90443e29f1c2a433a",
+      "size": 1575000
+    },
+    {
+      "path": "migration/recovery/MIG-003/social-preview.png.b64.02",
+      "sha": "d01385090299701885ce33aeb052f9d5b3437508",
+      "size": 1575000
+    },
+    {
+      "path": "migration/recovery/MIG-003/social-preview.png.b64.03",
+      "sha": "d3f031cc18ad6bb4b62d20f98ccc46285c746bc2",
+      "size": 1574320
+    }
+  ]
+}
