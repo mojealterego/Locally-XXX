@@ -27,6 +27,8 @@
     "test:rag-browser": "python3 tests/rag-browser.py",
     "security:scan": "python3 -m scripts.security_scan",
     "omega:restore": "python3 -m scripts.omega_import",
+    "omega:restore-git": "python3 -m scripts.omega_git_import",
+    "test:omega-git": "python3 -m unittest discover -s tests -p test_omega_git_import.py -v",
     "models:layout": "python3 -m scripts.gguf_layout",
     "test:omega": "python3 -m unittest discover -s tests -p test_omega_three.py -v",
     "runtime:build": "python3 -m scripts.runtime_control build",

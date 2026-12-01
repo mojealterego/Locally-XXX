@@ -77,9 +77,14 @@ def restore(directory,trusted_manifest_sha256,output):
     directory=Path(os.path.abspath(directory)); output=Path(output)
     if directory.is_symlink() or not directory.is_dir() or not HEX.fullmatch(trusted_manifest_sha256): raise ValueError('invalid bundle or trusted manifest SHA')
     raw=read_regular(directory/'manifest.json',1024**2)
-    if hashlib.sha256(raw).hexdigest()!=trusted_manifest_sha256: raise ValueError('manifest digest mismatch')
+    return _restore_from_reader(raw,trusted_manifest_sha256,output,lambda part: read_regular(directory/part['name'],part['bytes']))
+
+def _restore_from_reader(raw,trusted_manifest_sha256,output,read_part,*,max_bytes=MAX_TOTAL):
+    output=Path(output)
+    if type(max_bytes) is not int or not 0<max_bytes<=MAX_TOTAL or not isinstance(trusted_manifest_sha256,str) or not HEX.fullmatch(trusted_manifest_sha256): raise ValueError('invalid restore limits or anchor')
+    if not isinstance(raw,bytes) or len(raw)>1024**2 or hashlib.sha256(raw).hexdigest()!=trusted_manifest_sha256: raise ValueError('manifest digest mismatch')
     m=_manifest(raw); size=m.get('size_bytes'); parts=m.get('parts'); name=m.get('file_name')
-    if m.get('schema')!='omega-chunks-v1' or not isinstance(name,str) or not NAME.fullmatch(name) or type(size) is not int or not 0<size<=MAX_TOTAL or not isinstance(parts,list) or not 0<len(parts)<=4096 or not isinstance(m.get('sha256'),str) or not HEX.fullmatch(m['sha256']): raise ValueError('invalid manifest')
+    if m.get('schema')!='omega-chunks-v1' or not isinstance(name,str) or not NAME.fullmatch(name) or type(size) is not int or not 0<size<=max_bytes or not isinstance(parts,list) or not 0<len(parts)<=4096 or not isinstance(m.get('sha256'),str) or not HEX.fullmatch(m['sha256']): raise ValueError('invalid manifest')
     seen=set(); total=0
     for p in parts:
         if not isinstance(p,dict) or not isinstance(p.get('name'),str) or not NAME.fullmatch(p['name']) or p['name'].casefold() in seen or type(p.get('bytes')) is not int or not 0<p['bytes']<=MAX_PART or not isinstance(p.get('sha256'),str) or not HEX.fullmatch(p['sha256']): raise ValueError('invalid part')
@@ -92,7 +97,7 @@ def restore(directory,trusted_manifest_sha256,output):
         h=hashlib.sha256()
         with os.fdopen(fd,'wb') as f:
             for p in parts:
-                data=read_regular(directory/p['name'],p['bytes'])
+                data=read_part(p)
                 if len(data)!=p['bytes'] or hashlib.sha256(data).hexdigest()!=p['sha256']: raise ValueError('part digest mismatch: '+p['name'])
                 h.update(data); f.write(data)
             f.flush(); os.fsync(f.fileno())
