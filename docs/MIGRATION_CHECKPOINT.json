@@ -147,5 +147,44 @@
     "engineering_status": "PARTIAL",
     "network_error": "EAI_AGAIN",
     "next_step": "Run restore-remote with network access; verify actual strict stage, publish exact originals to main, recheck tree against pinned index. No new requirement started."
+  },
+  "archive_revalidation": {
+    "date": "2026-12-01",
+    "base_commit": "f28f258e81c2d7733de286552ac9a858b608251b",
+    "tree": "816eb942a33a89f2bf132c0f20ff10e4aefac25a",
+    "source_commit": "6d96ab92e827e0471586c6291c78067b495ef44a",
+    "expected": 1112,
+    "verified_by_git_metadata": 1110,
+    "missing": [
+      {
+        "path": "docs/demo.gif",
+        "git_sha1": "63969303798256bdedb9e4443e793b7f9d0ae989",
+        "bytes": 1782428
+      },
+      {
+        "path": "docs/social-preview.png",
+        "git_sha1": "4575fa740cfa53d1679c690afcec0f8db39cf773",
+        "bytes": 4724490
+      }
+    ],
+    "mismatched": 0,
+    "unexpected": 0,
+    "archives": [
+      {
+        "name": "locally-uncensored-master.zip",
+        "version": "3.0.10",
+        "sha256": "07f58f844bfb72ae0f0fee8623dfad6b460c28f2ebfa455b4fc2b3a86b9d64aa",
+        "members": 6279
+      },
+      {
+        "name": "OMEGA_X_Locally_Uncensored_Android_Source_v0.1.zip",
+        "version": "3.0.10",
+        "sha256": "05849a04f5682f8f43dff3978adede9904da3436282b12a22a0c49f4e2137fb5",
+        "members": 5893
+      }
+    ],
+    "found_exact_originals": false,
+    "engineering_status": "PARTIAL",
+    "next_step": "Obtain the exact pinned upstream 2.6.7 archive or the two original raw blobs; do not substitute v3.0.10 assets."
   }
 }

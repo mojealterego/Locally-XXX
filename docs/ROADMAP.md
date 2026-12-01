@@ -259,3 +259,7 @@ Zgodnie z poleceniem operatora wstrzymano dalszą sekwencję ENT-47–54. MIG-00
 ### 2026-12-01 — MIG-003: binarny transport HTTPS i regresja odzyskiwania
 
 Dodano `restore-remote` do istniejącego mechanizmu odzyskiwania, bez klonowania upstream i bez dowolnego URL. Odczyt tylko dwóch przypiętych plików z oryginalnego repozytorium autora; rozmiar i Git blob SHA, wspólny deadline, odmowa przekierowań, ponowna walidacja przed publikacją. 8 nowych testów oraz 8 regresji lokalnych Git PASS (16/16). Ponowna metadana upstream/index/stage: 1110/1112. Rzeczywiste pobranie zablokowane EAI_AGAIN i pustą odpowiedzią konektora. [Raport](OMEGA_MIG003_REMOTE_2026-12-01.md). MIG-003 nadal jedynym aktywnym wymaganiem; GATE-09 OPEN.
+
+### 2026-12-01 — MIG-003 archive provenance audit
+
+Two authorized library ZIP archives inspected natively: version 3.0.10, 12172 member metadata records; neither contains either exact pinned 2.6.7 original blob. Fresh remote tree comparison remains 1110/1112, zero drift and extras. v0.2 archive raw materialization unavailable; not verified. No production code change; no new test PASS declared. [Audit](OMEGA_MIG003_ARCHIVE_AUDIT_2026-12-01.md). MIG-003 PARTIAL, subsequent requirements paused, GATE-09 OPEN.
