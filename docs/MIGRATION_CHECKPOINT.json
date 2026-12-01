@@ -1,20 +1,20 @@
 {
   "source_commit": "6d96ab92e827e0471586c6291c78067b495ef44a",
   "target_base": "b704fa85b5675bed0747bce434e46630a56f9c74",
-  "staged_tree": "423b030ab1573c6a0705a75e5db7b1b73d6db05e",
+  "staged_tree": "0de9854c2fd3dce9a6cbf2d3e17ecc99414bd1ad",
   "comparison": [
     "fresh upstream Git tree",
     "pinned destination index",
     "staged target Git tree"
   ],
   "files_expected": 1112,
-  "files_copied": 1110,
-  "files_verified": 1110,
-  "new_files": 278,
-  "bytes_copied": 13393184,
-  "remaining": 2,
+  "files_copied": 1111,
+  "files_verified": 1111,
+  "new_files": 279,
+  "bytes_copied": 15175612,
+  "remaining": 1,
   "remaining_groups": {
-    "docs": 2
+    "docs": 1
   },
   "failures": [],
   "groups": {
@@ -60,7 +60,7 @@
     },
     "docs": {
       "expected": 111,
-      "copied": 109
+      "copied": 110
     },
     "scripts": {
       "expected": 12,
@@ -78,21 +78,16 @@
   "builds": "NOT_RUN",
   "tests": "NOT_RUN",
   "independent_audit": "BLOCKED: no separate auditor execution environment",
-  "test_scope": "Git content identity only; no application execution",
+  "test_scope": "Remote Git tree identity and actual original asset byte lengths and Git SHA-1; no fresh application execution",
   "active_workflows": 0,
   "missing_files": [
-    {
-      "path": "docs/demo.gif",
-      "sha": "63969303798256bdedb9e4443e793b7f9d0ae989",
-      "size": 1782428
-    },
     {
       "path": "docs/social-preview.png",
       "sha": "4575fa740cfa53d1679c690afcec0f8db39cf773",
       "size": 4724490
     }
   ],
-  "migration_blocker": "GitHub connector rejects binary blob reads and returns empty base64 for these large assets; no placeholder created.",
+  "migration_blocker": "Exact PNG recovered and Git SHA-1 validated; lossless four-part Base64 transport committed outside staged tree. Direct binary publication failed twice at HTTP/2 transport. Reconstruct the verified PNG from manifest, publish the exact file, and revalidate the full stage.",
   "verification": {
     "date": "2026-11-19",
     "candidate_tree": "2bea5cfe05369997e6101e51528674e433d1780d",
@@ -186,5 +181,24 @@
     "found_exact_originals": false,
     "engineering_status": "PARTIAL",
     "next_step": "Obtain the exact pinned upstream 2.6.7 archive or the two original raw blobs; do not substitute v3.0.10 assets."
+  },
+  "lossless_recovery_2026_12_01": {
+    "recovery_commit": "ff1a68fa32469a9e6bfbb8458a41c5ab801d6647",
+    "source_commit": "6d96ab92e827e0471586c6291c78067b495ef44a",
+    "staged_tree": "0de9854c2fd3dce9a6cbf2d3e17ecc99414bd1ad",
+    "expected": 1112,
+    "verified": 1111,
+    "mismatched": 0,
+    "unexpected": 0,
+    "original_binary_assets_recovered": 2,
+    "original_bytes_recovered": 6506918,
+    "originals_staged": 1,
+    "remaining_path": "docs/social-preview.png",
+    "remaining_git_sha1": "4575fa740cfa53d1679c690afcec0f8db39cf773",
+    "manifest": "migration/recovery/MIG-003/manifest.json",
+    "chunk_count": 4,
+    "chunk_git_hash_verification": "4/4 PASS",
+    "application_tests": "NOT_RUN",
+    "engineering_status": "PARTIAL"
   }
 }
