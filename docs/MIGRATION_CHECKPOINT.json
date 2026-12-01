@@ -125,5 +125,27 @@
     "original_assets_restored": false,
     "engineering_status": "PARTIAL",
     "next_step": "Restore exact original blobs, run strict stage check, verify destination Git tree, then close MIG-003."
+  },
+  "remote_recovery_revalidation": {
+    "date": "2026-12-01",
+    "base_commit": "d8ba96de21038e6e30bbf314de8f750ed7c4ab21",
+    "target_tree": "04241d336629ef62e3fcb85de02af2c1cf242027",
+    "source_repository": "PurpleDoubleD/locally-uncensored",
+    "source_commit": "6d96ab92e827e0471586c6291c78067b495ef44a",
+    "expected": 1112,
+    "verified": 1110,
+    "bytes_verified_by_metadata": 13393184,
+    "missing": [
+      "docs/demo.gif",
+      "docs/social-preview.png"
+    ],
+    "mismatched": 0,
+    "unexpected": 0,
+    "repair_command": "node scripts/restore-staged-docs.mjs restore-remote",
+    "repair_tests": "16/16 PASS (8 new real loopback HTTP/controlled transport + 8 native local Git regression)",
+    "original_assets_restored": false,
+    "engineering_status": "PARTIAL",
+    "network_error": "EAI_AGAIN",
+    "next_step": "Run restore-remote with network access; verify actual strict stage, publish exact originals to main, recheck tree against pinned index. No new requirement started."
   }
 }
