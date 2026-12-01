@@ -10,6 +10,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 from scripts.security_scan import read_regular
+from scripts.safetensors_layout import inspect as inspect_safetensors
 
 HEX=re.compile(r'[0-9a-f]{64}\Z')
 NAME=re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z')
@@ -103,8 +104,11 @@ def _restore_from_reader(raw,trusted_manifest_sha256,output,read_part,*,max_byte
             f.flush(); os.fsync(f.fileno())
         if h.hexdigest()!=m['sha256']: raise ValueError('archive digest mismatch')
         entries=check_zip(temp) if name.lower().endswith('.zip') else None
+        layout=inspect_safetensors(temp,expected_sha256=m['sha256']) if name.lower().endswith('.safetensors') else None
         os.link(temp,output,follow_symlinks=False)
-        return {'sha256':h.hexdigest(),'bytes':size,'parts':len(parts),'zip_entries':entries,'scope':'private local restore; no extraction, execution or publication approval'}
+        result={'sha256':h.hexdigest(),'bytes':size,'parts':len(parts),'zip_entries':entries,'scope':'private local restore; no extraction, execution or publication approval'}
+        if layout is not None: result['tensor_layout']=layout
+        return result
     finally: temp.unlink(missing_ok=True)
 
 def main():
