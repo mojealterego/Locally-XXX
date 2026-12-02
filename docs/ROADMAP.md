@@ -279,3 +279,7 @@ Importer części lokalnych i Git odrzuca deklarowane pliki Safetensors, któryc
 ### 2026-12-02 — MIG-003: offline reconstruction and strict sequence
 
 Powrót do pierwszego otwartego wymagania zgodnie z poleceniem operatora; wcześniejsze częściowe prace MIG-004 pozostają niezamknięte. Ponownie odczytano cztery utrwalone fragmenty Base64, zweryfikowano ich Git SHA-1 i zrekonstruowano dokładne 4 724 490 B PNG w pamięci, identyczne z przypiętym upstream. Pokrycie danych 1112/1112, pokrycie docelowych ścieżek Git 1111/1112. Nowy tryb `restore-recovery` używa istniejącej ścisłej bramki, bez sieci i bez tolerowania braków po odtworzeniu. 25/25 testów celowanych PASS. Nie zmieniono kryterium odbioru ani nie zastąpiono oryginału fixture. Kolejne wymagania wstrzymane do rzeczywistego zamknięcia MIG-003. GATE-09 OPEN. [Dowody](OMEGA_MIG003_OFFLINE_2026-12-02.md).
+
+### 2026-12-02 — MIG-003: native Git transport fallback and library audit
+
+Implemented guarded native Git publication of the exact recovered PNG via temporary index, complete pinned stage comparison and remote main readback. PUB-01..10: 10/10 NATIVE PASS with real local Git remotes and controlled binary fixture; no real GitHub binary publication (HTTP/2 create_blob failure and local DNS). Library metadata and three actual archives checked; no alternate matching asset found. MIG-003 remains PARTIAL, GATE-09 OPEN; no later requirement started. [Evidence](OMEGA_MIG003_NATIVE_PUBLISH_2026-12-02.md).
