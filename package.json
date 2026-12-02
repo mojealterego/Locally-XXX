@@ -23,6 +23,8 @@
     "vendor:verify-pinned": "node scripts/snapshot-integrity.mjs",
     "stage:check": "node scripts/staged-runtime.mjs check",
     "stage:prepare": "node scripts/staged-runtime.mjs prepare",
+    "stage:restore-recovery": "node scripts/restore-staged-docs.mjs restore-recovery",
+    "test:stage-recovery": "node --test --test-timeout=5000 tests/restore-staged-docs.test.mjs tests/restore-staged-docs-remote.test.mjs tests/restore-staged-docs-recovery.test.mjs",
     "rag:prepare": "node scripts/rag-overlay.mjs",
     "test:rag-browser": "python3 tests/rag-browser.py",
     "security:scan": "python3 -m scripts.security_scan",

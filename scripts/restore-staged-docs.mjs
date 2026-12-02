@@ -58,6 +58,40 @@ export async function restoreStagedDocsFromRemote({root=ROOT,expectedSha=PINNED_
  for(const path of initial.missing)downloaded.set(path,await downloadBlob(entries.get(path),expectedSha,fetchImpl,scope));
  scope.throwIfAborted();return restoreStage({...options,apply:true},downloaded)}finally{clearTimeout(timer)}
 }
+// Offline recovery of the single asset retained as four lossless repository chunks.
+const RECOVERY_PREFIX='migration/recovery/MIG-003/',RECOVERY_ASSET='docs/social-preview.png';
+function readRecoveryFile(path,limit){
+ const lst=lstatSync(path);if(!lst.isFile()||lst.isSymbolicLink()||lst.size>limit)deny();
+ const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+ try{
+  const before=fstatSync(fd);if(!before.isFile()||before.dev!==lst.dev||before.ino!==lst.ino||before.size!==lst.size||before.size>limit)deny();
+  const b=Buffer.alloc(before.size);let n=0;while(n<b.length){const k=readSync(fd,b,n,b.length-n,n);if(!k)deny();n+=k}
+  const after=fstatSync(fd);if(after.size!==before.size||after.mtimeMs!==before.mtimeMs||after.ctimeMs!==before.ctimeMs)deny();return b;
+ }finally{closeSync(fd)}
+}
+function recoveryBytes(project,expectedSha,e){
+ checkEntry(e);if(e.path!==RECOVERY_ASSET||e.bytes>8*1024**2)deny();
+ const recovery=dir(join(project,RECOVERY_PREFIX.slice(0,-1))),m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(readRecoveryFile(join(recovery,'manifest.json'),8192)));
+ const encodedSize=4*Math.ceil(e.bytes/3);
+ if(!m||typeof m!=='object'||Array.isArray(m)||Object.keys(m).sort().join(',')!=='base64_bytes,expected_bytes,expected_git_blob_sha1,format,parts,source_commit,source_repo,target'||m.format!=='base64-concatenated'||m.source_repo!=='PurpleDoubleD/locally-uncensored'||m.source_commit!==expectedSha||m.target!=='migration/staged/locally-uncensored/'+e.path||m.expected_git_blob_sha1!==e.git_sha1||m.expected_bytes!==e.bytes||m.base64_bytes!==encodedSize||!Array.isArray(m.parts)||m.parts.length!==4)deny();
+ const out=Buffer.alloc(e.bytes);let offset=0,encoded=0;
+ for(let i=0;i<4;i++){
+  const p=m.parts[i],name='social-preview.png.b64.0'+i;
+  if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).sort().join(',')!=='path,sha,size'||p.path!==RECOVERY_PREFIX+name||!Number.isSafeInteger(p.size)||p.size<4||p.size>2*1024**2||p.size%4||typeof p.sha!=='string'||!/^[a-f0-9]{40}$/.test(p.sha))deny();
+  const bytes=readRecoveryFile(join(recovery,name),p.size);if(bytes.length!==p.size||oid(bytes)!==p.sha)deny();
+  const s=bytes.toString('latin1');if(!/^[A-Za-z0-9+/]+={0,2}$/.test(s)||i<3&&s.includes('='))deny();
+  const b=Buffer.from(s,'base64');if(b.toString('base64')!==s||offset+b.length>out.length)deny();
+  out.set(b,offset);offset+=b.length;encoded+=bytes.length;if(encoded>encodedSize)deny();
+ }
+ if(offset!==out.length||encoded!==encodedSize)deny();return checkBytes(e,out);
+}
+export function restoreStagedDocsFromRecovery({root=ROOT,expectedSha=PINNED_UPSTREAM_SHA,expectedIndexSha256}={}){
+ const project=dir(resolve(root)),digest=resolveIndexDigest(expectedSha,expectedIndexSha256),options={root:project,expectedSha,expectedIndexSha256:digest};
+ const initial=prepareStage({...options,allowMissingDocs:true});if(!initial.missing.length)return {...initial,restored:[]};
+ if(initial.missing.length!==1||initial.missing[0]!==RECOVERY_ASSET)deny();
+ const e=readIndex(project,digest).files.find(e=>e.path===RECOVERY_ASSET),b=recoveryBytes(project,expectedSha,e);
+ return restoreStage({...options,apply:true},new Map([[RECOVERY_ASSET,b]]));
+}
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- try{const [action,source,...rest]=process.argv.slice(2);if(!['check','restore','restore-remote'].includes(action)||rest.length||action!=='restore'&&source!==undefined)deny();const result=action==='restore-remote'?await restoreStagedDocsFromRemote():restoreStagedDocs({...(source?{source}:{}),apply:action==='restore'});console.log(JSON.stringify(result,null,2))}catch(e){console.error(e.message);process.exitCode=1}
+ try{const [action,source,...rest]=process.argv.slice(2);if(!['check','restore','restore-remote','restore-recovery'].includes(action)||rest.length||action!=='restore'&&source!==undefined)deny();const result=action==='restore-recovery'?restoreStagedDocsFromRecovery():action==='restore-remote'?await restoreStagedDocsFromRemote():restoreStagedDocs({...(source?{source}:{}),apply:action==='restore'});console.log(JSON.stringify(result,null,2))}catch(e){console.error(e.message);process.exitCode=1}
 }

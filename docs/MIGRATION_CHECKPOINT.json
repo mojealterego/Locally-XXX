@@ -77,7 +77,7 @@
   },
   "builds": "NOT_RUN",
   "tests": "NOT_RUN",
-  "independent_audit": "BLOCKED: no separate auditor execution environment",
+  "independent_audit": "NOT_REQUIRED by VALIDATION_POLICY; no external auditor or certificate required",
   "test_scope": "Remote Git tree identity and actual original asset byte lengths and Git SHA-1; no fresh application execution",
   "active_workflows": 0,
   "missing_files": [
@@ -87,7 +87,7 @@
       "size": 4724490
     }
   ],
-  "migration_blocker": "Exact PNG recovered and Git SHA-1 validated; lossless four-part Base64 transport committed outside staged tree. Direct binary publication failed twice at HTTP/2 transport. Reconstruct the verified PNG from manifest, publish the exact file, and revalidate the full stage.",
+  "migration_blocker": "Exact PNG recovered and reverified; binary upload still fails HTTP/2. Offline restore-recovery is implemented and tested; strict target tree still requires the original PNG committed at its indexed path.",
   "verification": {
     "date": "2026-11-19",
     "candidate_tree": "2bea5cfe05369997e6101e51528674e433d1780d",
@@ -200,5 +200,27 @@
     "chunk_git_hash_verification": "4/4 PASS",
     "application_tests": "NOT_RUN",
     "engineering_status": "PARTIAL"
+  },
+  "offline_recovery_2026_12_02": {
+    "base_commit": "53379465df28c22d4d187550b2cbebbb7b752e02",
+    "base_tree": "aaf721cd0061b1e216f0b3437b6a43fe4d613d86",
+    "source_commit": "6d96ab92e827e0471586c6291c78067b495ef44a",
+    "expected": 1112,
+    "verified_at_indexed_paths": 1111,
+    "losslessly_recoverable": 1112,
+    "expected_bytes": 19900102,
+    "bytes_at_indexed_paths": 15175612,
+    "missing_path": "docs/social-preview.png",
+    "recovered_png_bytes": 4724490,
+    "recovered_png_git_sha1": "4575fa740cfa53d1679c690afcec0f8db39cf773",
+    "source_base64_exact_match": true,
+    "chunk_hashes_verified": 4,
+    "mismatched": 0,
+    "unexpected": 0,
+    "native_tests": "25/25 PASS on original-sized deterministic fixtures; 9 new, 16 regression",
+    "strict_local_production_stage": "NOT_RUN: no local full checkout",
+    "target_publication": "BLOCKED HTTP/2; foreign blob reference rejected 422",
+    "engineering_status": "PARTIAL",
+    "next_step": "Publish original PNG at the indexed path, then verify all 1112 entries of target main. Do not advance to MIG-004 until MIG-003 closes."
   }
 }

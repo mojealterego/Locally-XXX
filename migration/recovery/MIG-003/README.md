@@ -1,48 +1,17 @@
-# MIG-003 — exact upstream asset recovery
+# MIG-003 — exact offline recovery
 
-Source: PurpleDoubleD/locally-uncensored, commit 6d96ab92e827e0471586c6291c78067b495ef44a.
+Source: PurpleDoubleD/locally-uncensored, pinned commit 6d96ab92e827e0471586c6291c78067b495ef44a.
 
-Both original binary payloads were retrieved via the public Git blob API and independently checked against their Git blob SHA-1 and byte lengths. The GIF was accepted by the destination Git API. The PNG direct blob submission failed twice at HTTP/2 transport; it is retained here as four lossless Base64 chunks, each independently Git-hashed and accepted by the destination. These chunks are **outside** the staged upstream copy and are not substitutes for the missing PNG path. MIG-003 remains open until the exact PNG blob is committed and the complete 1112-file staged tree is verified.
+The original GIF is already present at its indexed path. The exact original PNG (4,724,490 bytes, Git SHA-1 4575fa740cfa53d1679c690afcec0f8db39cf773) is retained here as four lossless Base64 chunks because the binary Git API publication failed at HTTP/2. All four chunks and decoded original were independently reverified against the pinned source on 2026-12-02. They are outside the staged source tree and do not replace the required PNG path.
 
-For an existing local checkout on main, from repo root (Git and Python 3 installed):
+In an existing trusted local main checkout, from the repository root, Node.js 22+:
 
 ```sh
-python3 - <<'PY'
-import base64, hashlib, json, pathlib, os, tempfile
-root = pathlib.Path('migration/recovery/MIG-003')
-m = json.loads((root / 'manifest.json').read_text())
-def blob_sha(data):
-    return hashlib.sha1(f'blob {len(data)}\\0'.encode() + data).hexdigest()
-chunks = []
-for part in m['parts']:
-    data = pathlib.Path(part['path']).read_bytes()
-    if len(data) != part['size'] or blob_sha(data) != part['sha']:
-        raise SystemExit('Invalid part: ' + part['path'])
-    chunks.append(data)
-encoded = b''.join(chunks)
-if len(encoded) != m['base64_bytes']:
-    raise SystemExit('Invalid encoded length')
-raw = base64.b64decode(encoded, validate=True)
-if len(raw) != m['expected_bytes'] or blob_sha(raw) != m['expected_git_blob_sha1']:
-    raise SystemExit('Invalid binary')
-target = pathlib.Path(m['target'])
-if target.exists():
-    if target.read_bytes() != raw:
-        raise SystemExit('Existing target differs; not overwritten')
-else:
-    fd, name = tempfile.mkstemp(prefix='.mig003-', dir=target.parent)
-    try:
-        with os.fdopen(fd, 'wb') as f:
-            f.write(raw)
-            f.flush()
-            os.fsync(f.fileno())
-        os.chmod(name, 0o644)
-        os.link(name, target)
-    finally:
-        os.unlink(name)
-print('Verified original PNG:', blob_sha(raw), len(raw))
-PY
+node scripts/restore-staged-docs.mjs restore-recovery
+node scripts/staged-runtime.mjs check
 git hash-object migration/staged/locally-uncensored/docs/social-preview.png
 ```
 
-Expected hash: 4575fa740cfa53d1679c690afcec0f8db39cf773. Do not mark the migration complete merely because these chunks exist. No CI is required to reconstruct the bytes.
+The first command validates the pinned index, existing stage, manifest, fixed part order and names, canonical Base64, each Git blob digest and exact final original digest. It refuses to overwrite an existing mismatched file, uses the shared exclusive lock and checked publication, and requires strict completeness after reconstruction. No network, third-party package or CI is required. The second command must return status complete, files 1112, bytes 19900102 and no missing paths. The final hash must equal 4575fa740cfa53d1679c690afcec0f8db39cf773. A successful local restore does not by itself prove remote publication. Commit and publish the exact file on main through an authorized Git transport, then independently compare the complete remote stage with the pinned index. Do not mark MIG-003 DONE before that criterion is met.
+
+Tests: `npm run test:stage-recovery` (25 native targeted tests). See [evidence](../../../docs/OMEGA_MIG003_OFFLINE_2026-12-02.md).
